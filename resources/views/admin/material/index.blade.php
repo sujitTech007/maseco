@@ -3,26 +3,84 @@
 
 
 <div class="page-content materials-page">
-    <div class="page-container p-3">
-        <div class="container">
-           
-                 <div>
-                    <h1 class="mb-1 dashboard_title">Material Inventory</h1>
-                    <p class="text-muted mb-0">Manage your available raw materials and pricing.</p>
-                </div>
-                
 
+    <!-- Page Header -->
+    <!-- <div class="materials-page-header container">
+        <div class="breadcrumb-wrapper">
+            <h3>Materials</h3>
+            <div class="breadcrumb-links">
+                <a href="https://maseco.ca/UAT/admin/dashboard">Dashboard</a>
+                <span>›</span>
+                <span class="current">Materials</span>
+            </div>
+        </div>
+    </div> -->
+
+    <div class="page-container p-3">
     @if(session('success'))<div class="alert alert-success alert-dismissible fade show" role="alert">{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>@endif
     @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
     <!-- Search and Filter -->
+    <div class="materials-filter-card">
+        <form method="GET" class="materials-filter-form">
 
-    
+            <div class="filter-field">
+                <label for="material-search">Search Materials</label>
+                <input
+                    type="text"
+                    id="material-search"
+                    name="search"
+                    class="form-control"
+                    value="{{ request('search') }}"
+                    placeholder="Enter material name..."
+                >
+            </div>
+
+            <div class="filter-field filter-status">
+                <label for="material-status">Status</label>
+                <select name="status" id="material-status" class="form-control">
+                    <option value="">All Status</option>
+                    <option value="active" @if(request('status')==='active') selected @endif>
+                        Active
+                    </option>
+                    <option value="inactive" @if(request('status')==='inactive') selected @endif>
+                        Inactive
+                    </option>
+                </select>
+            </div>
+
+            <div class="filter-field filter-status">
+                <label for="certification-status">Certification</label>
+                <select name="certification_status" id="certification-status" class="form-control">
+                    <option value="">All Certifications</option>
+                    <option value="certified" @selected(request('certification_status') === 'certified')>Certified</option>
+                    <option value="not_certified" @selected(request('certification_status') === 'not_certified')>Not Certified</option>
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="material-filter-btn">
+                    <i class="fa-solid fa-sliders"></i>
+                    Filter
+                </button>
+
+                <a href="{{ route('admin.material') }}" class="material-reset-btn">
+                    Reset
+                </a>
+            </div>
+
+        </form>
+    </div>
         <!-- Material Inventory Header & Filters -->
-<!-- <div class="materials-table-header d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 card mt-2">
+<div class="materials-table-header d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 card">
 
+    <div>
+        <h4>Material Inventory</h4>
+        <p>Manage your available raw materials and pricing.</p>
+    </div>
 
-    <div class="d-flex flex-wrap align-items-center gap-2  card_filters_form">
+    <div class="d-flex flex-wrap align-items-center gap-2">
 
+        <!-- Material Status -->
         <select class="form-select"
                 id="materials-status-filter"
                 aria-label="Filter by material status"
@@ -33,6 +91,7 @@
             <option value="out-of-stock">Out of Stock</option>
         </select>
 
+        <!-- Material Type -->
         <select class="form-select"
                 id="materials-type-filter"
                 aria-label="Filter by material type"
@@ -45,32 +104,37 @@
             <option value="recycled">Recycled Materials</option>
         </select>
 
-      
+        <!-- Start Date -->
         <input type="date"
                class="form-control"
                id="materials-start-date"
                aria-label="Start date"
                style="width: 155px;">
 
-        
+        <!-- End Date -->
         <input type="date"
                class="form-control"
                id="materials-end-date"
                aria-label="End date"
                style="width: 155px;">
 
-        
+        <!-- Filter Button -->
         <button type="button"
                 class="btn btn-outline-success"
                 id="materials-filter-btn">
             <i class="ri-filter-3-line me-1"></i> Filter
         </button>
 
+        <!-- Materials Count -->
+        <!-- <div class="materials-count">
+            {{ $materials->count() }} Materials
+        </div> -->
+
     </div>
-</div> -->
+</div>
 
     <!-- Materials Table -->
-    <div class="materials-table-card mt-3">
+    <div class="materials-table-card">
 
    
         <div class="table-responsive">
@@ -134,31 +198,12 @@
                             @endif
                         </td>
 
-                       <td>
-    @php
-        $description = $material->description ?? '';
-        $words = explode(' ', $description);
-        $shortDescription = implode(' ', array_slice($words, 0, 10));
-    @endphp
+                        <td>
+                            <span class="material-description">
+                                {{ $material->description ?: '—' }}
+                            </span>
+                        </td>
 
-    <span class="material-description"
-          data-bs-toggle="tooltip"
-          data-bs-placement="top"
-          title="{{ $description }}">
-        {{ count($words) > 10 ? $shortDescription . '...' : ($description ?: '—') }}
-    </span>
-    <script>
-document.addEventListener('DOMContentLoaded', function () {
-    var tooltipTriggerList = [].slice.call(
-        document.querySelectorAll('[data-bs-toggle="tooltip"]')
-    );
-
-    tooltipTriggerList.map(function (tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl);
-    });
-});
-    </script>
-</td>
                         <td>
                             <span class="material-unit">
                                 {{ $material->unit }}
@@ -205,48 +250,51 @@ document.addEventListener('DOMContentLoaded', function () {
                                 @if($material->is_certified)
                                     <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">Remove Certification</button>
                                 @else
-                                    <button type="submit" class="btn btn-sm btn-outline-success text-nowrap fs-12 p-1">Mark as Certified</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-success text-nowrap">Mark as Certified</button>
                                 @endif
                             </form>
                         </td>
 
                         <td>
-                            <div class="d-flex align-items-center justify-content gap-1 td_actions_btns">
+                            <div class="material-action-group">
 
-                                        <!-- View Button -->
-                                        <a href="{{ route('admin.material.show', $material->id) }}"
-                                        class="btn btn-sm btn-outline-primary"
-                                        title="View Material"
-                                        aria-label="View Material">
-                                            <i class="fa-solid fa-eye"></i>
-                                        </a>
+                                <a
+                                    href="{{ route('admin.material.show', $material->id) }}"
+                                    class="material-action-btn view"
+                                    title="View Material"
+                                    aria-label="View Material"
+                                >
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
 
-                                        <!-- Edit Button -->
-                                        <a href="{{ route('admin.material.edit', $material->id) }}"
-                                        class="btn btn-sm btn-outline-warning"
-                                        title="Edit Material"
-                                        aria-label="Edit Material">
-                                            <i class="fa-solid fa-pen-to-square"></i>
-                                        </a>
+                                <a
+                                    href="{{ route('admin.material.edit', $material->id) }}"
+                                    class="material-action-btn edit"
+                                    title="Edit Material"
+                                    aria-label="Edit Material"
+                                >
+<i class="fa-solid fa-pen-to-square"></i>                                </a>
 
-                                        <!-- Delete Button -->
-                                        <form action="{{ route('admin.material.destroy', $material->id) }}"
-                                            method="POST"
-                                            class="d-inline mb-0"
-                                            onsubmit="return confirm('Delete this material?')">
+                                <form
+                                    action="{{ route('admin.material.destroy', $material->id) }}"
+                                    method="POST"
+                                    class="d-inline mb-0"
+                                    onsubmit="return confirm('Delete this material?')"
+                                >
+                                    @csrf
+                                    @method('DELETE')
 
-                                            @csrf
-                                            @method('DELETE')
+                                    <button
+                                        type="submit"
+                                        class="material-action-btn delete"
+                                        title="Delete Material"
+                                        aria-label="Delete Material"
+                                    >
+                                       <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
 
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-outline-danger"
-                                                    title="Delete Material"
-                                                    aria-label="Delete Material">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </button>
-                                        </form>
-
-                                    </div>
+                            </div>
                         </td>
                     </tr>
 

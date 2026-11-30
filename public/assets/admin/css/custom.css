@@ -749,7 +749,7 @@ a.side-nav-link.active:hover {
 }
 
 
-/* 
+
 .actionBtn a {
 
     background: #dedede;
@@ -784,7 +784,7 @@ a.side-nav-link.active:hover {
 .actionBtn a.kyc-row-action:hover {
     color: #fff;
     background: #2dac92;
-} */
+}
 
 .kyc-row-action .kyc-pending-badge {
     position: absolute;
@@ -806,7 +806,7 @@ a.side-nav-link.active:hover {
 }
 
 
-/* 
+
 .actionBtn a.editBtn:hover{
 
 background: blue;
@@ -821,16 +821,11 @@ background: red;
 
 color: #fff;
 
-} */
-
-
-
-
-
-.form-check-status-toggle input.form-check-input {
-    width: 45px;
-    height: 22px;
 }
+
+
+
+
 
 
 
@@ -1831,74 +1826,4 @@ color: #fff;
 
 .sidebar-collapsed .sidenav-menu > .logo img.sidebar-collapsed-none {
     display: none;
-}
-
-
-.dashboard_title{
-    font-size: 25px;
-    font-weight: 600;
-}
-
-.card_filters_form .form-select, .card_filters_form .form-control {
-    font-size: 12px;
-    padding: 8px 10px;
-    height: auto;
-    min-height: auto;
-    border-radius: 5px;
-}
-.card_filters_form label{
-    font-size: 14px;
-}
-
-.td_actions_btns .btn{
-    width: 35px;
-    height: 35px;
-}
-
-
-
-
-.theme-btn {
-    font-size: 14px;
-    letter-spacing: 0.7px;
-    font-weight: 600;
-    font-family: "Google Sans Flex", sans-serif;
-
-    color: #ffffff;
-    background: rgba(45, 172, 146, 1);
-    border: 1px solid rgba(45, 172, 146, 1);
-
-    padding: 12px 26px;
-    border-radius: 10px;
-
-    text-decoration: none;
-
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-
-    position: relative;
-    z-index: 1;
-    overflow: hidden;
-
-    box-shadow: 0 4px 12px rgba(45, 172, 146, 0.20);
-
-    transition:
-        background-color 0.3s ease,
-        color 0.3s ease,
-        border-color 0.3s ease,
-        box-shadow 0.3s ease,
-        transform 0.3s ease;
-}
-
-/* Hover Effect */
-.theme-btn:hover {
-    color: rgba(45, 172, 146, 1);
-    background: #ffffff;
-    border-color: rgba(45, 172, 146, 1);
-
-    transform: translateY(-3px);
-
-    box-shadow: 0 8px 22px rgba(45, 172, 146, 0.30);
 }
