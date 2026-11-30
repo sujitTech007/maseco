@@ -182,6 +182,7 @@ Route::prefix('seller')->name('seller.')->middleware(['auth:supplier', 'kyc.appr
     Route::get('/plans', [SellerController::class, 'plans'])->name('plans');
     Route::get('/payment', [SellerController::class, 'payment'])->name('payment');
     Route::get('/profile', [SellerController::class, 'profile'])->name('profile');
+     Route::get('/edit', [SellerController::class, 'profileEdit'])->name('profile.edit');
     Route::post('/profile', [SellerController::class, 'updateProfile'])->name('profile.update');
     Route::post('/profile/business', [SellerController::class, 'updateBusiness'])->name('profile.business');
     // Approve enquiry (and create order)

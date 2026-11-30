@@ -1,291 +1,596 @@
 @include('seller.Include.header')
 
 
+
 <div class="wrapper active">
     <div class="page-content">
         <div class="page-container">
             <div class="container">
-  <div class="breadcrumb-wrapper mb-3">
-    <h1 class="mb-1 dashboard_title">Profile</h1>
+
+                @php
+                    $initials = collect(explode(' ', trim($user->name ?? 'SU')))
+                        ->filter()
+                        ->take(2)
+                        ->map(fn($word) => strtoupper(substr($word, 0, 1)))
+                        ->implode('');
+
+                    $categories = $user->categories ?? collect();
+
+                    $kycStatus = $user->kyc_status
+                        ?? $user->verification_status
+                        ?? 'Pending';
+
+                    $location = collect([
+                        $user->address ?? '',
+                        $user->state ?? '',
+                        $user->country ?? ''
+                    ])->filter()->implode(', ');
+
+                    $offerings = $user->products_offerings
+                        ?? $user->products_offered
+                        ?? null;
+                @endphp
+
+                <div class="myaccountPage p-0 bg-transparent">
+
+                    {{-- Profile Header --}}
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+
+                        <div class="bg-success bg-gradient position-relative"
+                             style="min-height:80px; opacity:.85;">
+                        </div>
+
+                        <div class="px-4 pb-3">
+
+                            <div class="d-flex flex-wrap align-items-center gap-3">
+
+                                {{-- Profile Avatar --}}
+                                <div class="rounded-4 border border-4 border-white shadow-sm
+                                            d-flex align-items-center justify-content-center
+                                            fw-bold text-success flex-shrink-0"
+                                     style="width:94px;height:94px;background:#c5e9dc;
+                                            font-size:30px;margin-top:-30px;    z-index: 9;">
+
+                                    {{ $initials ?: 'SU' }}
+
+                                </div>
+
+                                {{-- Profile Information --}}
+                                <div class="flex-grow-1 d-flex justify-content-between">
+
+                                    <div class="flex-grow-1">
+                                        <h4 class="fw-bold mb-1">
+                                        {{ $user->name ?? 'User Name' }}
+                                    </h4>
+
+                                    <div class="d-flex flex-wrap align-items-center gap-3 small text-muted">
+
+                                        <span>
+                                            <i class="fa-regular fa-building me-1"></i>
+                                            {{ $user->company_name ?? 'Company Name' }}
+                                        </span>
+
+                                        <span>
+                                            <i class="fa-solid fa-location-dot me-1"></i>
+                                            {{ $user->state ?? '' }}
+                                            {{ $user->country ? ', '.$user->country : '' }}
+                                        </span>
+
+                                        <span class="badge rounded-pill bg-light text-primary">
+                                            {{ $user->business_type ?? 'Supplier' }}
+                                        </span>
+
+                                        <span class="badge rounded-pill bg-success-subtle text-success">
+                                            <i class="fa-solid fa-check-circle me-1"></i>
+                                            {{ $kycStatus }}
+                                        </span>
+
+                                    </div>
+                                    </div>
 
 
-  </div>
+                                     <a href="{{ route('seller.profile.edit') }}"
+                                        class="btn btn-success rounded-3 px-3">
+                                            <i class="fa-solid fa-pen-to-square me-1"></i>
+                                            Edit Profile
+                                        </a>
+                
 
-  <div class="myaccountPage py-1">
+                                </div>
 
-    <!-- Seller Profile Section -->
+                                
 
-    <div class="mb-4">
+                                {{-- Edit Profile --}}
+                                {{-- Add your actual edit route here if available --}}
 
-      <form id="profile-form" method="POST" action="{{ route('seller.profile.update') }}">
-        @csrf
-        <div class="row">
+                            </div>
 
-          <div class="col-md-6">
-            <div class="form-group mb-3">
-              <label for="name" class="form-label fw-semibold small"> Name <span class="text-danger">*</span></label>
-              <input type="text" name="name" id="name" placeholder="Enter Name" class="form-control"
-                value="{{ $user->name }}" required>
+                        </div>
+
+                        {{-- Profile Summary --}}
+                        <div class="border-top">
+
+                            <div class="row g-0">
+
+                                <div class="col-6 col-md-3 p-3 border-end">
+
+                                    <small class="text-muted text-uppercase">
+                                        Account Type
+                                    </small>
+
+                                    <div class="fw-bold">
+                                        {{ $user->business_type ?? 'Supplier' }}
+                                    </div>
+
+                                </div>
+
+                                <div class="col-6 col-md-3 p-3 border-end">
+
+                                    <small class="text-muted text-uppercase">
+                                        GST Number
+                                    </small>
+
+                                    <div class="fw-bold">
+                                        {{ $user->gst ?: 'Not Added' }}
+                                    </div>
+
+                                </div>
+
+                                <div class="col-6 col-md-3 p-3 border-end">
+
+                                    <small class="text-muted text-uppercase">
+                                        Categories
+                                    </small>
+
+                                    <div class="fw-bold">
+                                        {{ $categories->count() }} Selected
+                                    </div>
+
+                                </div>
+
+                                <div class="col-6 col-md-3 p-3">
+
+                                    <small class="text-muted text-uppercase">
+                                        Verification
+                                    </small>
+
+                                    <div class="fw-bold text-success">
+                                        {{ $kycStatus }}
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    {{-- Profile Content --}}
+                    <div class="row g-4">
+
+                        {{-- LEFT COLUMN --}}
+                        <div class="col-lg-5">
+
+                            {{-- Contact Information --}}
+                            <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+
+                                <div class="card-header bg-white border-bottom p-2">
+
+                                    <h5 class="fw-bold mb-0">
+                                        <span class="bg-success-subtle text-success rounded-3
+                                                     p-2 me-2 d-inline-flex align-items-center">
+                                            <i class="fa-regular fa-user"></i>
+                                        </span>
+                                        Contact Information
+                                    </h5>
+
+                                </div>
+
+                                <div class="card-body p-3 pt-0">
+
+                                    {{-- Full Name --}}
+                                    <div class="d-flex align-items-center gap-3 py-2 border-bottom">
+
+                                        <div class="bg-light rounded-3 p-2 text-muted">
+                                            <i class="fa-regular fa-user fa-lg"></i>
+                                        </div>
+
+                                        <div class="flex-grow-1">
+                                            <small class="text-muted d-block">Full name</small>
+                                            <div class="fw-bold">
+                                                {{ $user->name ?? 'Not Added' }}
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    {{-- Email --}}
+                                    <div class="d-flex align-items-center gap-3 py-2 border-bottom">
+
+                                        <div class="bg-light rounded-3 p-2 text-muted">
+                                            <i class="fa-regular fa-envelope fa-lg"></i>
+                                        </div>
+
+                                        <div class="flex-grow-1">
+                                            <small class="text-muted d-block">Email address</small>
+                                            <div class="fw-bold text-break">
+                                                {{ $user->email ?? 'Not Added' }}
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    {{-- Phone --}}
+                                    <div class="d-flex align-items-center gap-3 py-2 border-bottom">
+
+                                        <div class="bg-light rounded-3 p-2 text-muted">
+                                            <i class="fa-solid fa-phone fa-lg"></i>
+                                        </div>
+
+                                        <div class="flex-grow-1">
+                                            <small class="text-muted d-block">Phone number</small>
+                                            <div class="fw-bold">
+                                                {{ $user->country_code ?? '' }}
+                                                {{ $user->phone ?? 'Not Added' }}
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    {{-- Password --}}
+                                    <div class="d-flex align-items-center gap-3 py-2">
+
+                                        <div class="bg-light rounded-3 p-2 text-muted">
+                                            <i class="fa-solid fa-lock fa-lg"></i>
+                                        </div>
+
+                                        <div class="flex-grow-1">
+                                            <small class="text-muted d-block">Password</small>
+                                            <div class="fw-bold">
+                                                <span class="text-muted">••••••••••</span>
+                                                <small class="text-muted fw-normal ms-1">
+                                                    Protected
+                                                </small>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            {{-- Business Location --}}
+                            <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+
+                                <div class="card-header bg-white border-bottom p-2">
+
+                                    <h5 class="fw-bold mb-0">
+                                        <span class="bg-success-subtle text-success rounded-3
+                                                     p-2 me-2 d-inline-flex align-items-center">
+                                            <i class="fa-solid fa-location-dot"></i>
+                                        </span>
+                                        Business Location
+                                    </h5>
+
+                                </div>
+
+                                <div class="card-body p-3">
+
+                                    {{-- Location Preview --}}
+                                    <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($location ?: 'Business Location') }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="text-decoration-none">
+
+                                        <div class="rounded-3 bg-info-subtle border
+                                                    d-flex flex-column align-items-center
+                                                    justify-content-center text-center p-4 mb-3"
+                                             style="min-height:150px;">
+
+                                            <i class="fa-solid fa-location-dot
+                                                      text-success fa-3x mb-3"></i>
+
+                                            <span class="badge bg-white text-dark rounded-3 p-2">
+                                                <i class="fa-solid fa-map-pin text-success me-1"></i>
+                                                {{ $user->state ?? '' }}
+                                                {{ $user->country ? ', '.$user->country : '' }}
+                                            </span>
+
+                                            <small class="text-muted mt-2">
+                                                View on Google Maps
+                                            </small>
+
+                                        </div>
+
+                                    </a>
+
+                                    <div class="row g-3">
+
+                                        <div class="col-6">
+
+                                            <small class="text-muted d-block">
+                                                Country
+                                            </small>
+
+                                            <div class="fw-bold">
+                                                {{ $user->country ?? 'Not Added' }}
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-6">
+
+                                            <small class="text-muted d-block">
+                                                State / Province
+                                            </small>
+
+                                            <div class="fw-bold">
+                                                {{ $user->state ?? 'Not Added' }}
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-12">
+
+                                            <small class="text-muted d-block">
+                                                Business address
+                                            </small>
+
+                                            <div class="fw-bold">
+                                                {{ $user->address ?? 'Not Added' }}
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        {{-- RIGHT COLUMN --}}
+                        <div class="col-lg-7">
+
+                            {{-- Business Details --}}
+                            <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+
+                                <div class="card-header bg-white border-bottom p-2">
+
+                                    <h5 class="fw-bold mb-0">
+                                        <span class="bg-success-subtle text-success rounded-3
+                                                     p-2 me-2 d-inline-flex align-items-center">
+                                            <i class="fa-regular fa-building"></i>
+                                        </span>
+                                        Business Details
+                                    </h5>
+
+                                </div>
+
+                                <div class="card-body p-3">
+
+                                    <div class="row g-3">
+
+                                        <div class="col-md-6">
+
+                                            <small class="text-muted d-block mb-1">
+                                                Business / Company name
+                                            </small>
+
+                                            <div class="fw-bold">
+                                                {{ $user->company_name ?? 'Not Added' }}
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-md-6">
+
+                                            <small class="text-muted d-block mb-1">
+                                                Business type
+                                            </small>
+
+                                            <div class="fw-bold">
+                                                {{ $user->business_type ?? 'Not Selected' }}
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-md-6">
+
+                                            <small class="text-muted d-block mb-1">
+                                                GST number
+                                            </small>
+
+                                            <div class="fw-bold">
+                                                {{ $user->gst ?? 'Not Added' }}
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-md-6">
+
+                                            <small class="text-muted d-block mb-1">
+                                                KYC status
+                                            </small>
+
+                                            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                                                {{ $kycStatus }}
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            {{-- Products & Categories --}}
+                            <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+
+                                <div class="card-header bg-white border-bottom p-2">
+
+                                    <h5 class="fw-bold mb-0">
+                                        <span class="bg-success-subtle text-success rounded-3
+                                                     p-2 me-2 d-inline-flex align-items-center">
+                                            <i class="fa-solid fa-tags"></i>
+                                        </span>
+                                        Products & Categories
+                                    </h5>
+
+                                </div>
+
+                                <div class="card-body p-3">
+
+                                    {{-- Product Categories --}}
+                                    <div class="mb-4">
+
+                                        <small class="text-muted fw-bold text-uppercase">
+                                            Product Categories
+                                        </small>
+
+                                        <div class="d-flex flex-wrap gap-2 mt-2">
+
+                                            @forelse($categories as $category)
+
+                                                <span class="badge bg-success-subtle text-success
+                                                             border rounded-pill px-3 py-2">
+                                                    {{ $category->name ?? $category->category_name ?? 'Category' }}
+                                                </span>
+
+                                            @empty
+
+                                                <span class="text-muted small">
+                                                    No categories selected
+                                                </span>
+
+                                            @endforelse
+
+                                        </div>
+
+                                    </div>
+
+
+                                    {{-- Subcategories --}}
+                                    <div class="mb-4">
+
+                                        <small class="text-muted fw-bold text-uppercase">
+                                            Subcategories
+                                        </small>
+
+                                        <div class="mt-2">
+
+                                            @forelse($categories as $category)
+
+                                                @if(isset($category->subcategories) && $category->subcategories->count())
+
+                                                    <div class="fw-semibold mb-2">
+                                                        {{ $category->name ?? $category->category_name }}
+                                                    </div>
+
+                                                    <div class="d-flex flex-wrap gap-2 mb-3">
+
+                                                        @foreach($category->subcategories as $subcategory)
+
+                                                            <span class="badge bg-light text-dark border rounded-pill px-3 py-2">
+                                                                {{ $subcategory->name ?? $subcategory->subcategory_name ?? '' }}
+                                                            </span>
+
+                                                        @endforeach
+
+                                                    </div>
+
+                                                @endif
+
+                                            @empty
+
+                                                <span class="text-muted small">
+                                                    No subcategories available
+                                                </span>
+
+                                            @endforelse
+
+                                        </div>
+
+                                    </div>
+
+
+                                    {{-- Products & Offerings --}}
+                                    <div>
+
+                                        <small class="text-muted fw-bold text-uppercase">
+                                            Products & Offerings
+                                        </small>
+
+                                        <div class="bg-light border rounded-3 p-3 mt-2">
+
+                                            <p class="mb-0 text-muted">
+                                                {{ $offerings ?: 'No product details added yet.' }}
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            {{-- Business Verification --}}
+                            <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+
+                                <div class="card-body p-3">
+
+                                    <div class="d-flex flex-wrap align-items-center gap-3">
+
+                                        <div class="bg-success-subtle text-success rounded-3 p-2">
+                                            <i class="fa-solid fa-shield-halved fa-lg"></i>
+                                        </div>
+
+                                        <div class="flex-grow-1">
+
+                                            <h6 class="fw-bold mb-1">
+                                                Business verification (KYC)
+                                            </h6>
+
+                                            <small class="text-muted">
+                                                Your business verification status:
+                                                <span class="text-success fw-semibold">
+                                                    {{ $kycStatus }}
+                                                </span>
+                                            </small>
+
+                                        </div>
+
+                                        <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                                            <i class="fa-solid fa-check-circle me-1"></i>
+                                            {{ $kycStatus }}
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
             </div>
-          </div>
-
-          <div class="col-md-6">
-            <div class="form-group mb-3">
-              <label for="email" class="form-label fw-semibold small">Email <span class="text-danger">*</span></label>
-              <input type="email" name="email" id="email" placeholder="Enter your Email" class="form-control"
-                value="{{ $user->email }}" required>
-            </div>
-          </div>
-
-         
-          <div class="col-md-6">
-            <div class="form-group mb-3">
-              <label for="manufacturer_phone" class="form-label">
-                Phone Number
-               <span class="text-danger">*</span></label>
-
-              <div class="input-group">
-
-                <input
-                  type="tel"
-                  name="phone"
-                  id="manufacturer_phone"
-                  class="form-control"
-                  value="8745987359"
-                  placeholder="Enter your phone number"
-                  autocomplete="tel-national"
-                  inputmode="tel"
-                  required>
-
-                <input
-                  type="hidden"
-                  name="country_code"
-                  id="manufacturer_phone_country_code"
-                  value="+1">
-
-              </div>
-            </div>
-          </div>
-
-
-          <div class="col-md-6">
-            <div class="form-group mb-3">
-              <label for="companyName" class="form-label fw-semibold small">Company Name <span class="text-danger">*</span></label>
-              <input type="text" name="company_name" id="companyName" placeholder="Enter your Company Name"
-                class="form-control" value="{{ $user->company_name }}" required>
-            </div>
-          </div>
-
-          <div class="col-12">
-            <hr class="mt-0 mb-3 text-muted">
-          </div>
-
-          <div class="col-md-6">
-            <div class="form-group mb-3">
-              <label for="password" class="form-label fw-semibold small">New Password</label>
-              <input type="password" name="password" id="password" class="form-control" minlength="6">
-              @error('password')
-              <div class="text-danger small mt-1">{{ $message }}</div>@enderror
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <div class="form-group mb-3">
-              <label for="password_confirmation" class="form-label fw-semibold small">Confirm Password</label>
-              <input type="password" name="password_confirmation" id="password_confirmation" class="form-control"
-                minlength="6">
-            </div>
-          </div>
-
-
-
-          <!-- Button for Profile Form -->
-
-          <div class="col-md-6">
-            <button type="submit" class="btn theme-btn">Save Profile</button>
-          </div>
-
         </div>
-
-      </form>
-
     </div>
-
-    {{-- <!-- Business Details Section --> --}}
-
-    <div>
-
-      <h3 class="h5 fw-bold mb-3 dashboard_title ps-2">Business Details</h3>
-
-      <form id="business-details-form" method="POST" action="{{ route('seller.profile.business') }}">
-
-        @csrf
-
-        <div class="row align-items-center">
-
-          <div class="col-md-6">
-            <div class="form-group mb-3">
-              <label for="businessName" class="form-label fw-semibold small">Business / Company Name <span class="text-danger">*</span></label>
-              <input type="text" name="business_name" id="businessName" placeholder="Enter Business Name"
-                class="form-control" value="{{ old('business_name', $user->company_name) }}" required>
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <div class="form-group mb-3">
-              <label for="businessType" class="form-label fw-semibold small">Business Type <span class="text-danger">*</span></label>
-              <select id="businessType" name="business_type" class="form-select" required>
-
-                <option disabled selected value>Select Business Type</option>
-
-                <option value="Manufacturer" @if(old('business_type', $user->business_type) == 'Manufacturer') selected
-                @endif>Manufacturer</option>
-
-                <option value="Distributor" @if(old('business_type', $user->business_type) == 'Distributor') selected
-                @endif>Distributor</option>
-
-                <option value="Supplier" @if(old('business_type', $user->business_type) == 'Supplier') selected @endif>
-                  Supplier</option>
-                <option value="Trader" @if(old('business_type', $user->business_type) == 'Trader') selected @endif>Trader
-                </option>
-
-              </select>
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <div class="form-group mb-3">
-              <label for="country" class="form-label fw-semibold small">Country <span class="text-danger">*</span></label>
-              <select id="country" class="form-select" name="country" required>
-                <option value="">Select Country</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <div class="form-group mb-3">
-              <label for="state" class="form-label fw-semibold small">State <span class="text-danger">*</span></label>
-              <select id="state" class="form-select" name="state" required>
-                <option value="">Select State</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="col-md-12">
-            <div class="form-group mb-3">
-              <label for="address" class="form-label fw-semibold small">Business Address <span class="text-danger">*</span></label>
-              <textarea name="address" id="address" rows="3" placeholder="Enter full business address"
-                class="form-control" required>{{ old('address', $user->address) }}</textarea>
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <div class="form-group mb-3">
-              <label for="gst" class="form-label fw-semibold small">GST Number</label>
-              <input type="text" name="gst" id="gst" placeholder="Enter GST number" class="form-control"
-                value="{{ old('gst', $user->gst) }}">
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <button type="submit" class="btn theme-btn">Save Business Details</button>
-          </div>
-
-        </div>
-
-        <!-- Button for Business Form -->
-
-
-
-      </form>
-
-    </div>
-
-    <script>
-      const countrySelect = document.getElementById('country');
-      const stateSelect = document.getElementById('state');
-
-      // Load all countries
-      fetch('https://countriesnow.space/api/v0.1/countries/states')
-        .then(res => res.json())
-        .then(result => {
-          window.countriesData = result.data;
-
-          result.data.forEach(country => {
-            let option = document.createElement('option');
-            option.value = country.name;
-            option.textContent = country.name;
-
-            if (country.name === "{{ old('country', $user->country ?? '') }}") {
-              option.selected = true;
-            }
-
-            countrySelect.appendChild(option);
-          });
-
-          // Load states if edit page
-          if (countrySelect.value) {
-            loadStates(countrySelect.value);
-          }
-        });
-
-      countrySelect.addEventListener('change', function () {
-        loadStates(this.value);
-      });
-
-      function loadStates(countryName) {
-        stateSelect.innerHTML = '<option value="">Select State</option>';
-
-        let country = window.countriesData.find(c => c.name === countryName);
-        if (!country) return;
-
-        country.states.forEach(state => {
-          let option = document.createElement('option');
-          option.value = state.name;
-          option.textContent = state.name;
-
-          if (state.name === "{{ old('state', $user->state ?? '') }}") {
-            option.selected = true;
-          }
-
-          stateSelect.appendChild(option);
-        });
-      }
-    </script>
-     <script>
-      document.addEventListener('DOMContentLoaded', function() {
-        const phoneInput = document.querySelector('#manufacturer_phone');
-        const countryCodeInput = document.querySelector('#manufacturer_phone_country_code');
-
-        if (!phoneInput || !countryCodeInput) return;
-
-        const iti = window.intlTelInput(phoneInput, {
-          initialCountry: 'us',
-          separateDialCode: true,
-          nationalMode: true,
-          countrySearch: true,
-          loadUtils: () => import(
-            'https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.5/build/js/utils.js'
-          )
-        });
-
-        function updateCountryCode() {
-          countryCodeInput.value =
-            '+' + iti.getSelectedCountryData().dialCode;
-        }
-
-        updateCountryCode();
-        phoneInput.addEventListener('countrychange', updateCountryCode);
-
-        phoneInput.form?.addEventListener('submit', updateCountryCode);
-      });
-    </script>
-
-  </div>
-
-</div>
-</div>
-</div>
 </div>
 
 @include('seller.Include.footer')
+

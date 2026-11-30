@@ -650,4 +650,26 @@
                 </div>
 
             </header>
+            
+            <script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const toggleButton = document.querySelector('.sidenav-toggle-button');
+
+    toggleButton.addEventListener('click', function () {
+
+        const body = document.body;
+
+        const currentSize = body.getAttribute('data-sidenav-size');
+
+        if (currentSize === 'sm-hover-active') {
+            body.setAttribute('data-sidenav-size', 'sm-hover-sidebar');
+        } else {
+            body.setAttribute('data-sidenav-size', 'sm-hover-active');
+        }
+
+    });
+
+});
+</script>
             @include('chat.partials.notifications')

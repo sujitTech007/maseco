@@ -183,6 +183,12 @@ class SellerController extends Controller
         return view('seller.profile.index', compact('user'));
     }
     
+        public function profileEdit()
+    {
+        $user = Auth::guard('supplier')->user();
+        return view('seller.profile.edit', compact('user'));
+    }
+    
     public function updateProfile(Request $request)
     {
         $user = Auth::guard('supplier')->user();

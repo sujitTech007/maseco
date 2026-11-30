@@ -17,6 +17,8 @@
 
         {{-- Enquiry --}}
         <div class="col-12 col-sm-6 col-xl-3">
+                          <a href="{{ route('admin.enquiry') }}" class="dashboard-card-link">
+
             <div class="card border-0 rounded-4 shadow-sm bg-success bg-opacity-10">
                 <div class="card-body p-2">
                     <div class="d-flex justify-content-between align-items-start">
@@ -40,10 +42,13 @@
                     </div>
                 </div>
             </div>
+            </a>
         </div>
 
         {{-- Orders --}}
         <div class="col-12 col-sm-6 col-xl-3">
+                          <a href="{{ route('admin.orders') }}" class="dashboard-card-link">
+
             <div class="card border-0 rounded-4 shadow-sm bg-primary bg-opacity-10">
                 <div class="card-body p-2">
                     <div class="d-flex justify-content-between align-items-start">
@@ -67,10 +72,13 @@
                     </div>
                 </div>
             </div>
+            </a>
         </div>
 
         {{-- Payments --}}
         <div class="col-12 col-sm-6 col-xl-3">
+                          <a href="{{ route('admin.payment') }}" class="dashboard-card-link">
+
             <div class="card border-0 rounded-4 shadow-sm bg-warning bg-opacity-10">
                 <div class="card-body p-2">
                     <div class="d-flex justify-content-between align-items-start">
@@ -94,10 +102,13 @@
                     </div>
                 </div>
             </div>
+            </a>
         </div>
 
         {{-- Total Profit --}}
         <div class="col-12 col-sm-6 col-xl-3">
+                          <a href="{{ route('admin.payment') }}" class="dashboard-card-link">
+
             <div class="card border-0 rounded-4 shadow-sm bg-danger bg-opacity-10">
                 <div class="card-body p-2">
                     <div class="d-flex justify-content-between align-items-start">
@@ -121,6 +132,7 @@
                     </div>
                 </div>
             </div>
+            </a>
         </div>
 
     </div>
@@ -148,6 +160,8 @@
 
         {{-- Buyers --}}
         <div class="col-12 col-sm-6 col-xl-3">
+                          <a href="{{ route('admin.buyer') }}" class="dashboard-card-link">
+
             <div class="card border-0 rounded-4 shadow-sm bg-success bg-opacity-10">
                 <div class="card-body p-2">
                     <div class="d-flex justify-content-between align-items-start">
@@ -171,10 +185,13 @@
                     </div>
                 </div>
             </div>
+            </a>
         </div>
 
         {{-- Sellers --}}
         <div class="col-12 col-sm-6 col-xl-3">
+                          <a href="{{ route('admin.seller') }}" class="dashboard-card-link">
+
             <div class="card border-0 rounded-4 shadow-sm bg-primary bg-opacity-10">
                 <div class="card-body p-2">
                     <div class="d-flex justify-content-between align-items-start">
@@ -198,10 +215,13 @@
                     </div>
                 </div>
             </div>
+            </a>
         </div>
 
         {{-- Manufacturers --}}
         <div class="col-12 col-sm-6 col-xl-3">
+                          <a href="{{ route('admin.manufacturer') }}" class="dashboard-card-link">
+
             <div class="card border-0 rounded-4 shadow-sm bg-warning bg-opacity-10">
                 <div class="card-body p-2">
                     <div class="d-flex justify-content-between align-items-start">
@@ -225,6 +245,7 @@
                     </div>
                 </div>
             </div>
+            </a>
         </div>
 
     </div>
